@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODZILLA SINGULAR POINT — Навигация</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c0f; --surface: #0d1418; --surface2: #111a20;
+    --border: #1e3040; --accent: #e8320a; --accent2: #ff6b35;
+    --glow: rgba(232,50,10,0.3); --text: #c8d8e0; --text-dim: #4a6070;
+    --text-muted: #2a3a45; --done: #1a8a4a; --done-glow: rgba(26,138,74,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Share Tech Mono',monospace; min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px); pointer-events:none; z-index:100; }
+  body::after { content:''; position:fixed; top:-20%; left:50%; transform:translateX(-50%); width:80vw; height:60vh; background:radial-gradient(ellipse,rgba(232,50,10,0.06) 0%,transparent 70%); pointer-events:none; z-index:0; }
+  .container { max-width:680px; margin:0 auto; padding:40px 20px 80px; position:relative; z-index:1; }
+  .header { text-align:center; margin-bottom:40px; animation:fadeDown 0.8s ease both; }
+  .header-top { display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:6px; }
+  .header-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--accent),transparent); }
+  .header-dot { width:6px; height:6px; background:var(--accent); border-radius:50%; box-shadow:0 0 8px var(--accent); animation:pulse 2s infinite; }
+  .title-jp { font-family:'Noto Sans JP',sans-serif; font-size:11px; letter-spacing:0.3em; color:var(--text-dim); margin-bottom:10px; }
+  .title-main { font-family:'Bebas Neue',sans-serif; font-size:clamp(28px,8vw,52px); letter-spacing:0.12em; line-height:1; color:#fff; text-shadow:0 0 30px rgba(232,50,10,0.5); margin-bottom:4px; }
+  .title-sub { font-family:'Bebas Neue',sans-serif; font-size:clamp(16px,5vw,28px); letter-spacing:0.25em; color:var(--accent); text-shadow:0 0 15px var(--glow); margin-bottom:14px; }
+  .subtitle-block { display:inline-block; border:1px solid var(--border); padding:6px 16px; font-size:11px; letter-spacing:0.2em; color:var(--text-dim); background:var(--surface); }
+  .progress-block { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); padding:20px 24px; margin-bottom:32px; position:relative; overflow:hidden; animation:fadeUp 0.8s 0.2s ease both; }
+  .progress-block::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(232,50,10,0.04),transparent); pointer-events:none; }
+  .progress-label { font-size:10px; letter-spacing:0.3em; color:var(--text-dim); text-transform:uppercase; margin-bottom:10px; }
+  .progress-nums { font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:0.05em; line-height:1; color:#fff; }
+  .progress-nums span { color:var(--accent); text-shadow:0 0 20px var(--glow); }
+  .progress-nums small { font-size:18px; color:var(--text-dim); margin:0 4px; }
+  .progress-bar-wrap { margin-top:14px; height:3px; background:var(--border); }
+  .progress-bar-fill { height:100%; width:5.77%; background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 8px var(--glow); }
+  .progress-pct { font-size:10px; color:var(--text-dim); margin-top:6px; letter-spacing:0.15em; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; margin-top:32px; animation:fadeUp 0.8s 0.3s ease both; }
+  .section-title { font-size:10px; letter-spacing:0.35em; color:var(--text-dim); text-transform:uppercase; white-space:nowrap; }
+  .section-line { flex:1; height:1px; background:var(--border); }
+  .chapter-list { display:flex; flex-direction:column; gap:2px; }
+  .chapter-item { display:flex; align-items:center; background:var(--surface); border:1px solid var(--border); border-left:3px solid transparent; padding:10px 16px; transition:all 0.2s; position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; animation-delay:calc(var(--i) * 0.025s); }
+  .chapter-item:hover { border-left-color:var(--accent2); background:var(--surface2); transform:translateX(3px); }
+  .chapter-item.done { border-left-color:var(--done); opacity:0.85; }
+  .chapter-item.done::after { content:'✓'; position:absolute; right:16px; font-size:12px; color:var(--done); text-shadow:0 0 8px var(--done-glow); }
+  .chapter-num { font-size:10px; color:var(--text-muted); width:28px; flex-shrink:0; }
+  .chapter-item.done .chapter-num { color:var(--done); }
+  .chapter-name { flex:1; font-size:13px; letter-spacing:0.05em; color:var(--text); }
+  .chapter-page { font-size:10px; color:var(--text-muted); margin-right:20px; }
+  a.chapter-item { text-decoration:none; color:inherit; cursor:pointer; }
+  a.chapter-item.done .chapter-name { color:#fff; }
+  a.chapter-item.done:hover { box-shadow:0 0 12px var(--done-glow); }
+  .footer { text-align:center; margin-top:48px; padding-top:24px; border-top:1px solid var(--border); font-size:10px; letter-spacing:0.2em; color:var(--text-muted); }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 8px var(--accent)} 50%{opacity:0.4;box-shadow:0 0 4px var(--accent)} }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-line"></div>
+      <div class="header-dot"></div>
+      <div class="header-line"></div>
+    </div>
+    <div class="title-jp">ゴジラ S.P＜シンギュラポイント＞</div>
+    <div class="title-main">GODZILLA</div>
+    <div class="title-sub">SINGULAR POINT</div>
+    <div class="subtitle-block">「 Русский перевод оригинальной японской новеллы 」</div>
+  </div>
+  <div class="progress-block">
+    <div class="progress-label">// Статус перевода</div>
+    <div class="progress-nums"><span>3</span><small>/</small>52</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+    <div class="progress-pct">5.77% завершено</div>
+  </div>
+  <div class="section-header">
+    <div class="section-title">// Оглавление</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="chapter-list" id="chapters"></div>
+  <div class="footer">GODZILLA SINGULAR POINT NOVEL · RU TRANSLATION · 2026</div>
+</div>
+<script>
+const chapters = [
+  ["00","Пролог","10","https://t.me/c/3852307445/9"],
+  ["01","Ночь летнего праздника","13","https://t.me/c/3852307445/20"],
+  ["02","Небесный зверь","17","https://t.me/c/3852307445/35"],
+  ["03","Камино Мэй","23",""],
+  ["04","Появление Радона","30",""],
+  ["05","Арикава Юн","34",""],
+  ["06","Радон снова","43",""],
+  ["07","Сато Хаято","46",""],
+  ["08","Стая Радонов","55",""],
+  ["09","Ли Кюэй","60",""],
+  ["10","Тройная точка плиты близ Босо","68",""],
+  ["11","Странные свойства архетипа · часть первая","74",""],
+  ["12","Ангилас","85",""],
+  ["13","Ваше величество","89",""],
+  ["14","Перо 2","100",""],
+  ["15","Вейла Бёрн","108",""],
+  ["16","Наземный зверь","115",""],
+  ["17","Канэхара Сатоми","121",""],
+  ["18","Китобойный промысел","127",""],
+  ["19","Водный зверь","135",""],
+  ["20","Рассеивание Радона","140",""],
+  ["21","Майкл Стивен","148",""],
+  ["22","Линия обороны у Ураги","155",""],
+  ["23","Лента Мёбиуса","163",""],
+  ["24","sp.","172",""],
+  ["25","Айс-Найн","178",""],
+  ["26","Кумонга","184",""],
+  ["27","Сикако Юкиэ","190",""],
+  ["28","Странные свойства архетипа · часть вторая","199",""],
+  ["29","Куколка","205",""],
+  ["30","Саллунга","210",""],
+  ["31","Эволюция","217",""],
+  ["32","Операция по уничтожению куколки","218",""],
+  ["33","Клетка","226",""],
+  ["34","Кай","228",""],
+  ["35","Завершение","235",""],
+  ["36","Ямамото Цунэтомо","238",""],
+  ["37","Наратаке","245",""],
+  ["38","Марш","252",""],
+  ["39","Хабель","259",""],
+  ["40","Сатори","265",""],
+  ["41","Тотальная атака","272",""],
+  ["42","Крах","277",""],
+  ["43","Сигнал","281",""],
+  ["44","Годзилла Ультима","285",""],
+  ["45","Тильда","289",""],
+  ["46","Перо 2.4","295",""],
+  ["47","Джет Ягуар PP","301",""],
+  ["48","Годзилла","309",""],
+  ["49","Исчезновение","311",""],
+  ["50","Конец битвы","316",""],
+  ["51","Эпилог","323",""],
+];
+const done = 3;
+const list = document.getElementById('chapters');
+chapters.forEach(([num,name,page,link],i) => {
+  const isDone = i < done;
+  const tag = (isDone && link) ? 'a' : 'div';
+  const item = document.createElement(tag);
+  item.className = 'chapter-item' + (isDone ? ' done' : '');
+  item.style.setProperty('--i', i);
+  if (isDone && link) { item.href = link; item.target = '_blank'; }
+  item.innerHTML = `<span class="chapter-num">[${num}]</span><span class="chapter-name">${name}</span><span class="chapter-page">стр. ${page}</span>`;
+  list.appendChild(item);
+});
+</script>
+</body>
+</html>
